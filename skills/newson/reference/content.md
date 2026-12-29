@@ -20,6 +20,9 @@ Ficam em `article_fetching.extraction` e aceitam CSS ou XPath:
 - `use_og_title`, `use_og_subtitle`: usam as metatags
 - `drop_tags`: tags a remover, separadas por vírgula, como `"aside, figure"`
 - `drop_xpaths`: um XPath por linha, para remover blocos como "leia também"
+  **Sem vírgula:** o crawler também divide este campo por vírgula. Um XPath como
+  `//aside[contains(@class,"anuncio")]` quebra a extração. Use CSS, como `aside.anuncio`,
+  ou `//aside[@class="anuncio"]`
 
 Sem `text_path`, o crawler acha o texto sozinho. Só configure o que sair errado.
 
