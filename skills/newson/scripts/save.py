@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from copy import deepcopy
 
 import common
@@ -133,7 +134,11 @@ async def main() -> int:
     draft = common.read_draft(args.draft)
     validate(draft)
 
-    if draft["mode"] == "create":
+    # Nome escolhido pela pessoa ("dominio business - Newson") fica como está.
+    numbered = re.fullmatch(
+        rf"{re.escape(draft['feed']['domain'])} \d+ - Newson", draft["feed"]["name"]
+    )
+    if draft["mode"] == "create" and numbered:
         # O próximo número é o de agora: outro feed pode ter nascido no meio.
         name = common.next_feed_name(
             draft["feed"]["domain"], await common.feed_names(draft["feed"]["domain"])
