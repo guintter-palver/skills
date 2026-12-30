@@ -106,3 +106,16 @@ def test_a_failed_newson_reports_the_new_feed(db, draft, write_draft, run_script
     with pytest.raises(common.SkillError, match="load.py --feed-id"):
         run_script(save, path, "--confirm", preview["confirm"])
     assert db.feeds.count_documents({}) == 1
+
+
+def test_debug_accepts_a_feed_without_domain(draft, write_draft, run_script, monkeypatch):
+    async def unchanged(draft):
+        return []
+
+    monkeypatch.setattr(save, "check_current", unchanged)
+    draft.update(mode="debug", feed_id="b" * 24)
+    draft["feed"]["domain"] = None
+    code, preview = run_script(save, write_draft(draft))
+    assert code == 0
+    assert preview["wrote"] is False
+    assert preview["feed"] == "não muda"

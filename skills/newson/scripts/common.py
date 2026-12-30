@@ -21,6 +21,8 @@ from urllib.parse import urlparse
 WORK_DIR = Path(tempfile.gettempdir()) / "newson-skill"
 BACKUP_DIR = Path.home() / "newson-skill" / "backups"
 
+CRAWLER_FILE = Path("news_crawler", "entities", "newson_config.py")
+
 WRITE_METHODS = (
     "insert_one",
     "insert_many",
@@ -45,6 +47,23 @@ def _refuse_write(*_args, **_kwargs):
     raise SkillError("Este script só lê. A gravação passa por save.py --confirm.")
 
 
+def load_env(root: Path) -> Path | None:
+    """Carrega o .env do news-crawler e devolve o caminho dele.
+
+    O palver_toolbox procura o .env a partir da pasta onde está instalado. Com o
+    ambiente do Poetry fora do projeto, ele nunca chega ao arquivo. Uma worktree
+    não tem .env: nesse caso vale o do projeto onde a skill está instalada.
+    """
+    from dotenv import load_dotenv
+
+    for folder in (root, *Path(__file__).resolve().parents):
+        path = folder / ".env"
+        if (folder / CRAWLER_FILE).is_file() and path.is_file():
+            load_dotenv(path, override=True)
+            return path
+    return None
+
+
 def setup(*, read_only: bool = True) -> None:
     """Prepara o processo para importar o news-crawler.
 
@@ -52,14 +71,12 @@ def setup(*, read_only: bool = True) -> None:
     só valem para o que o motor ainda não importou.
     """
     root = Path.cwd()
-    if not (root / "news_crawler" / "entities" / "newson_config.py").exists():
+    if not (root / CRAWLER_FILE).is_file():
         raise SkillError("Rode este script a partir da raiz do news-crawler.")
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
 
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")
+    load_env(root)
 
     from pymongo.collection import Collection
 
@@ -185,6 +202,10 @@ def run(main) -> None:
 
     from pymongo.errors import PyMongoError, ServerSelectionTimeoutError
 
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
     try:
         code = asyncio.run(main())
     except SkillError as error:
@@ -196,4 +217,9 @@ def run(main) -> None:
     except PyMongoError as error:
         print(f"ERRO: Mongo recusou a operação: {type(error).__name__}", file=sys.stderr)
         sys.exit(3)
+    except RuntimeError as error:
+        if "MONGO_URL is not configured" not in str(error):
+            raise
+        print("ERRO: falta MONGO_URL. Confira o .env na raiz do news-crawler.", file=sys.stderr)
+        sys.exit(2)
     sys.exit(code or 0)

@@ -76,6 +76,7 @@ Abra uma sessão nova do Claude Code nessa pasta e digite `/newson`.
 | `curl` dá erro estranho no PowerShell | lá `curl` é outro comando; use o bloco de PowerShell |
 | `/newson` não aparece | a sessão foi aberta antes de instalar, ou em outra pasta |
 | "o Mongo não respondeu" | Tailscale desconectado |
+| "falta MONGO_URL" | não há `.env` na raiz do news-crawler, ou ele não define `MONGO_URL` |
 | "Rode este script a partir da raiz" | a sessão não está na raiz do news-crawler |
 
 ### Remover
@@ -107,7 +108,7 @@ real, veja onde o Claude errou e corrija o texto. Transforme em script o que ele
 ## Desenvolver
 
 ```bash
-NEWS_CRAWLER_PATH=../news-crawler ../news-crawler/.venv/Scripts/python -m pytest
+NEWS_CRAWLER_PATH=../news-crawler "$(poetry -C ../news-crawler env info --executable)" -m pytest
 ```
 
 Os testes usam um servidor local e um Mongo em `127.0.0.1:27017`, com um banco temporário.
