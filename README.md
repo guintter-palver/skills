@@ -12,7 +12,8 @@ listar, testa com o código real do crawler e mostra o resultado. Ela só grava 
 
 ### Requisitos
 
-- o repositório news-crawler, com `.venv` e `.env` funcionando
+- o repositório news-crawler, com `poetry install` feito e `.env` funcionando
+- o Poetry no PATH
 - acesso ao Mongo (Tailscale conectado)
 - Google Chrome
 - Node no PATH (recomendado: sem ele, o texto pode sair diferente de produção)

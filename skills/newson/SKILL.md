@@ -22,10 +22,10 @@ mais barata que funciona.
 
 ## Como rodar
 
-Sempre da raiz do news-crawler, com o Python do `.venv`:
+Sempre da raiz do news-crawler, com o Python do ambiente do Poetry:
 
 ```bash
-PY=.venv/Scripts/python        # Linux e macOS: .venv/bin/python
+PY="$(poetry env info --executable)"   # acha o ambiente dentro ou fora do projeto
 S=.claude/skills/newson/scripts
 ```
 
