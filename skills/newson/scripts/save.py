@@ -135,10 +135,11 @@ async def main() -> int:
     validate(draft)
 
     # Nome escolhido pela pessoa ("dominio business - Newson") fica como está.
-    numbered = re.fullmatch(
+    # Feed antigo pode não ter domain; o nome só é refeito ao criar.
+    numbered = draft["mode"] == "create" and re.fullmatch(
         rf"{re.escape(draft['feed']['domain'])} \d+ - Newson", draft["feed"]["name"]
     )
-    if draft["mode"] == "create" and numbered:
+    if numbered:
         # O próximo número é o de agora: outro feed pode ter nascido no meio.
         name = common.next_feed_name(
             draft["feed"]["domain"], await common.feed_names(draft["feed"]["domain"])

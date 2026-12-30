@@ -1,7 +1,7 @@
 """Os testes usam o código real do crawler, um servidor HTTP local e um Mongo local.
 
   cd skills
-  NEWS_CRAWLER_PATH=../news-crawler ../news-crawler/.venv/Scripts/python -m pytest
+  NEWS_CRAWLER_PATH=../news-crawler "$(poetry -C ../news-crawler env info --executable)" -m pytest
 
 Nenhum teste toca em produção: o endereço do Mongo é trocado por um local
 antes de qualquer conexão, e os dados ficam em um banco temporário.
@@ -30,6 +30,11 @@ if CRAWLER:
     os.chdir(CRAWLER)
     sys.path[:0] = [str(SKILL / "scripts"), str(CRAWLER)]
 
+    import common
+
+    # Carrega o .env, que aponta para produção. Precisa vir antes da troca abaixo.
+    common.setup(read_only=False)
+
     import palver_toolbox.config as toolbox_config
     import palver_toolbox.database as toolbox_database
     from news_crawler.config import config as crawler_config
@@ -42,12 +47,8 @@ if CRAWLER:
     for value in (toolbox_config.config.mongo_url, crawler_config.mongo_url):
         if urlparse(value).hostname != "127.0.0.1":
             pytest.exit("O Mongo dos testes não é local.", returncode=3)
-
-    import common
-
-    common.setup(read_only=False)
 else:
-    collect_ignore = ["test_dry_run.py", "test_load.py", "test_save.py"]
+    collect_ignore = ["test_dry_run.py", "test_env.py", "test_load.py", "test_save.py"]
 
 
 class Site:
